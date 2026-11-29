@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="or">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SB | Login & Join</title>
+    <title>Students Book | Login & Join</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        :root { --sb-pink: #ff0080; --sb-purple: #7928ca; --sb-blue: #1877f2; }
+        :root {
+            --sb-pink: #ff0080;
+            --sb-purple: #7928ca;
+            --sb-blue: #1877f2;
+        }
         body {
             margin: 0;
             font-family: 'Poppins', sans-serif;
@@ -15,25 +19,25 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 70px 15px 30px;
+            padding: 75px 15px 30px;
             box-sizing: border-box;
         }
         .auth-card {
-            background: white;
+            background: #ffffff;
             width: 100%;
             max-width: 400px;
-            padding: 35px 28px;
-            border-radius: 30px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 35px 26px;
+            border-radius: 28px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
             text-align: center;
             position: relative;
         }
         .logo-circle {
-            width: 65px;
-            height: 65px;
-            background: white;
+            width: 66px;
+            height: 66px;
+            background: #ffffff;
             color: var(--sb-pink);
-            margin: -70px auto 15px;
+            margin: -72px auto 14px;
             border-radius: 50%;
             display: grid;
             place-items: center;
@@ -41,54 +45,71 @@
             border: 4px solid var(--sb-pink);
             font-size: 24px;
         }
-        h2 { margin: 0 0 5px 0; color: #333; }
+        h2 {
+            margin: 0 0 6px 0;
+            color: #222;
+            font-size: 22px;
+        }
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 18px;
+        }
         input, select {
             width: 100%;
-            padding: 12px 18px;
+            padding: 12px 16px;
             margin: 8px 0;
-            border-radius: 25px;
-            border: 1px solid #e2e6ea;
+            border-radius: 24px;
+            border: 1px solid #dfe4ea;
             background: #f8f9fa;
             outline: none;
             box-sizing: border-box;
             font-family: 'Poppins', sans-serif;
+            font-size: 13px;
         }
         input:focus, select:focus {
             border-color: var(--sb-purple);
-            background: #fff;
+            background: #ffffff;
         }
         .btn-main {
             width: 100%;
-            padding: 14px;
-            margin-top: 15px;
+            padding: 13px;
+            margin-top: 14px;
             background: linear-gradient(to right, var(--sb-pink), var(--sb-purple));
-            color: white;
+            color: #ffffff;
             border: none;
-            border-radius: 25px;
-            font-weight: bold;
+            border-radius: 24px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
+            font-size: 14px;
             font-family: 'Poppins', sans-serif;
         }
         .btn-main:disabled {
             opacity: 0.65;
             cursor: not-allowed;
         }
-        .btn-main:active { transform: scale(0.97); }
         .switch-link {
             color: var(--sb-purple);
             cursor: pointer;
             font-weight: 600;
             font-size: 13px;
-            text-decoration: none;
+        }
+        .footer-links {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
         }
         .status-msg {
             font-size: 12px;
-            margin-top: 10px;
+            margin-top: 12px;
             min-height: 18px;
-            color: #555;
+            line-height: 1.45;
+            word-break: break-word;
         }
-        .hidden { display: none; }
+        .hidden {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -99,13 +120,13 @@
     <!-- LOGIN FORM -->
     <div id="loginForm">
         <h2>Welcome Back</h2>
-        <p style="font-size:12px; color:#777; margin-bottom:20px;">Students Book - Digital Learning Hub</p>
+        <p class="subtitle">Students Book - Open Learning & Study Hub</p>
         <input type="email" id="loginEmail" placeholder="Email Address" autocomplete="email">
         <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
         <button id="loginBtn" class="btn-main" onclick="handleLogin()">LOGIN NOW</button>
         <div id="loginStatus" class="status-msg"></div>
-        <div style="margin-top:14px;">
-            <span class="switch-link" onclick="toggleForm('forgot')">Forgot Password?</span><br><br>
+        <div class="footer-links">
+            <span class="switch-link" onclick="toggleForm('forgot')">Forgot Password?</span><br>
             Don't have an account? <span class="switch-link" onclick="toggleForm('signup')">Sign Up</span>
         </div>
     </div>
@@ -113,21 +134,22 @@
     <!-- SIGNUP FORM -->
     <div id="signupForm" class="hidden">
         <h2>Create Account</h2>
-        <p style="font-size:12px; color:#2ecc71;">Join & Get 50 Welcome Points</p>
+        <p class="subtitle" style="color:#1e8e5a; font-weight:600;">Join & Get 50 Welcome Points</p>
         <input type="text" id="signName" placeholder="Full Name" autocomplete="name">
         <select id="signLevel">
             <option value="" disabled selected>Select Your Level</option>
+            <option value="Class 3rd-5th">Class 3rd-5th</option>
             <option value="Class 6th-10th">Class 6th-10th</option>
             <option value="Plus 2 (+2)">Plus 2 (+2)</option>
-            <option value="UPSC / OPSC">UPSC / OPSC</option>
-            <option value="OSSC / Railway">OSSC / Railway</option>
-            <option value="PhD / Higher Ed">PhD / Higher Ed</option>
+            <option value="Graduation / B.Ed">Graduation / B.Ed</option>
+            <option value="UPSC / OPSC / OSSC">UPSC / OPSC / OSSC</option>
+            <option value="Teacher / Mentor">Teacher / Mentor</option>
         </select>
         <input type="email" id="signEmail" placeholder="Email Address" autocomplete="email">
         <input type="password" id="signPass" placeholder="Create Password (min 6 chars)" autocomplete="new-password">
         <button id="signupBtn" class="btn-main" onclick="handleSignup()">SIGNUP & VERIFY EMAIL</button>
         <div id="signupStatus" class="status-msg"></div>
-        <div style="margin-top:14px;">
+        <div class="footer-links">
             Already have an account? <span class="switch-link" onclick="toggleForm('login')">Login</span>
         </div>
     </div>
@@ -135,11 +157,11 @@
     <!-- FORGOT PASSWORD FORM -->
     <div id="forgotForm" class="hidden">
         <h2>Reset Password</h2>
-        <p style="font-size:12px; color:#777;">Enter your email to get reset link</p>
+        <p class="subtitle">Enter your registered email to get reset link</p>
         <input type="email" id="resetEmail" placeholder="Your Registered Email" autocomplete="email">
         <button id="resetBtn" class="btn-main" onclick="handleReset()">SEND RESET LINK</button>
         <div id="resetStatus" class="status-msg"></div>
-        <div style="margin-top:14px;">
+        <div class="footer-links">
             <span class="switch-link" onclick="toggleForm('login')">Back to Login</span>
         </div>
     </div>
@@ -160,9 +182,16 @@
     }
 
     function clearStatuses() {
-        document.getElementById('loginStatus').textContent = '';
-        document.getElementById('signupStatus').textContent = '';
-        document.getElementById('resetStatus').textContent = '';
+        ['loginStatus', 'signupStatus', 'resetStatus'].forEach(id => {
+            const el = document.getElementById(id);
+            el.textContent = '';
+            el.style.color = '#555';
+        });
+    }
+
+    function getCleanError(err) {
+        if (!err) return "Unknown error";
+        return err.message || String(err);
     }
 
     async function handleLogin() {
@@ -172,7 +201,7 @@
         const status = document.getElementById('loginStatus');
 
         if (!email || !pass) {
-            status.style.color = '#e74c3c';
+            status.style.color = '#d93025';
             status.textContent = "Email aur Password dono bhariye.";
             return;
         }
@@ -185,25 +214,23 @@
             const cred = await auth.signInWithEmailAndPassword(email, pass);
             const user = cred.user;
 
-            // Reload user so latest emailVerified status is checked
             await user.reload();
             if (!user.emailVerified) {
                 status.style.color = '#e67e22';
-                status.textContent = "Email abhi verify nahi hai. Inbox / Spam check karke link click karein.";
+                status.textContent = "Aapka email abhi verify nahi hua hai. Inbox ya Spam folder mein bheje gaye link par click karke dobara login karein.";
                 btn.disabled = false;
                 return;
             }
 
-            // Ensure profile document exists in Firestore
             const userRef = db.collection('users').doc(user.uid);
-            const docSnap = await userRef.get();
-            if (!docSnap.exists) {
+            const snap = await userRef.get();
+            if (!snap.exists) {
                 await userRef.set({
                     uid: user.uid,
                     name: user.displayName || email.split('@')[0],
                     email: user.email,
                     education_level: "Class 6th-10th",
-                    role: "Student",
+                    role: "Student / Learner",
                     points: 50,
                     wallet: 0,
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -212,8 +239,8 @@
 
             window.location.href = "home.html";
         } catch (err) {
-            status.style.color = '#e74c3c';
-            status.textContent = "Login Error: " + err.message;
+            status.style.color = '#d93025';
+            status.textContent = "Login Error: " + getCleanError(err);
             btn.disabled = false;
         }
     }
@@ -227,20 +254,20 @@
         const status = document.getElementById('signupStatus');
 
         if (!name || !level || !email || !pass) {
-            status.style.color = '#e74c3c';
-            status.textContent = "Kripya sabhi details aur level bhariye.";
+            status.style.color = '#d93025';
+            status.textContent = "Naam, Level, Email aur Password sab bhariye.";
             return;
         }
 
         if (pass.length < 6) {
-            status.style.color = '#e74c3c';
+            status.style.color = '#d93025';
             status.textContent = "Password kam se kam 6 characters ka hona chahiye.";
             return;
         }
 
         btn.disabled = true;
         status.style.color = '#555';
-        status.textContent = "Creating account & sending verification email...";
+        status.textContent = "Account ban raha hai aur verification email bheja ja raha hai...";
 
         try {
             const cred = await auth.createUserWithEmailAndPassword(email, pass);
@@ -248,31 +275,26 @@
 
             await user.updateProfile({ displayName: name });
 
-            // Save user profile in Firestore
             await db.collection('users').doc(user.uid).set({
                 uid: user.uid,
                 name: name,
                 email: email,
                 education_level: level,
-                role: "Student",
-                bio: "",
+                role: "Student / Learner",
                 points: 50,
                 wallet: 0,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
 
-            // Send verification email to user's inbox
             await user.sendEmailVerification();
-
-            // Sign out until email is verified
             await auth.signOut();
 
-            status.style.color = '#27ae60';
-            status.textContent = "Account ban gaya! Aapke email par verification link bheja gaya hai (Spam folder bhi check karein). Verify karke Login karein.";
+            status.style.color = '#1e8e5a';
+            status.textContent = "Account ban gaya! Email inbox/spam mein verification link bheja gaya hai. Verify karke Login karein.";
             btn.disabled = false;
         } catch (err) {
-            status.style.color = '#e74c3c';
-            status.textContent = "Signup Error: " + err.message;
+            status.style.color = '#d93025';
+            status.textContent = "Signup Error: " + getCleanError(err);
             btn.disabled = false;
         }
     }
@@ -283,22 +305,22 @@
         const status = document.getElementById('resetStatus');
 
         if (!email) {
-            status.style.color = '#e74c3c';
-            status.textContent = "Registered email address daliye.";
+            status.style.color = '#d93025';
+            status.textContent = "Registered email daliye.";
             return;
         }
 
         btn.disabled = true;
         status.style.color = '#555';
-        status.textContent = "Sending reset link...";
+        status.textContent = "Reset link bheja ja raha hai...";
 
         try {
             await auth.sendPasswordResetEmail(email);
-            status.style.color = '#27ae60';
-            status.textContent = "Reset link bhej diya gaya hai. Apna email check karein.";
+            status.style.color = '#1e8e5a';
+            status.textContent = "Password reset link bhej diya gaya hai. Apna email check karein.";
         } catch (err) {
-            status.style.color = '#e74c3c';
-            status.textContent = "Error: " + err.message;
+            status.style.color = '#d93025';
+            status.textContent = "Error: " + getCleanError(err);
         } finally {
             btn.disabled = false;
         }
