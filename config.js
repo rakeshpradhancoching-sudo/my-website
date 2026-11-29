@@ -1,14 +1,15 @@
 const firebaseConfig = {
-  apiKey: "APNI_ASLI_API_KEY_YAHAN_DALIYE",
-  authDomain: "students-book-d5e37.firebaseapp.com",
-  projectId: "students-book-d5e37",
-  storageBucket: "students-book-d5e37.firebasestorage.app",
-  messagingSenderId: "75848269402",
-  appId: "1:75848269402:web:3b9d3eee4969ff48342263"
+  apiKey: "AIzaSyAq7R-qdVf3addpDpYknfenJ0ymLSgMAE8",
+  authDomain: "student-book-d4af8.firebaseapp.com",
+  projectId: "student-book-d4af8",
+  storageBucket: "student-book-d4af8.firebasestorage.app",
+  messagingSenderId: "748043244266",
+  appId: "1:748043244266:web:aebbb863abf06acc91fd93",
+  measurementId: "G-GHXPWYXG4G"
 };
 
 if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+  firebase.initializeApp(firebaseConfig);
 }
 
 const auth = firebase.auth();
