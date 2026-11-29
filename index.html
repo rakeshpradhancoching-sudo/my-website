@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+l<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -34,7 +34,6 @@
             color: var(--text-dark);
         }
 
-        /* Auth Screen */
         .auth-wrapper {
             min-height: 100vh;
             display: flex;
@@ -50,6 +49,8 @@
             border-radius: 18px;
             padding: 22px 18px;
             box-shadow: 0 14px 35px rgba(24, 18, 56, 0.28);
+            position: relative;
+            z-index: 5;
         }
 
         .brand-title {
@@ -97,11 +98,12 @@
             letter-spacing: 0.6px;
             text-transform: uppercase;
             cursor: pointer;
+            touch-action: manipulation;
             box-shadow: 0 8px 20px rgba(200, 29, 119, 0.32);
         }
 
         .grad-btn:active {
-            transform: scale(0.99);
+            transform: scale(0.98);
         }
 
         .status-text {
@@ -126,10 +128,6 @@
             cursor: pointer;
         }
 
-        .link-action:hover {
-            text-decoration: underline;
-        }
-
         .forgot-wrap {
             margin-top: 8px;
             text-align: center;
@@ -142,7 +140,6 @@
             text-decoration: none;
         }
 
-        /* Logged-in App Screen */
         #appScreen {
             display: none;
         }
@@ -152,7 +149,6 @@
             top: 0;
             z-index: 100;
             background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(8px);
             padding: 10px 14px;
             display: flex;
             align-items: center;
@@ -331,12 +327,10 @@
 </head>
 <body>
 
-    <!-- Auth Screen (Gradient + Pill Design) -->
     <div id="authScreen" class="auth-wrapper">
         <div class="auth-card">
             <h1 class="brand-title">Students Book</h1>
 
-            <!-- Signup View -->
             <div id="signupView">
                 <input type="text" id="signupName" class="pill-input" placeholder="Apna Poora Naam">
                 <select id="signupLevel" class="pill-select">
@@ -348,25 +342,24 @@
                 </select>
                 <input type="email" id="signupEmail" class="pill-input" placeholder="Email address">
                 <input type="password" id="signupPassword" class="pill-input" placeholder="Password (min 6 chars)">
-                <button type="button" class="grad-btn" onclick="handleSignup()">CREATE ACCOUNT</button>
+                <button type="button" id="btnCreateAccount" class="grad-btn">CREATE ACCOUNT</button>
 
                 <div class="switch-auth-line">
-                    Already have an account? <span class="link-action" onclick="toggleMode('login')">Login</span>
+                    Already have an account? <span id="goLoginLink" class="link-action">Login</span>
                 </div>
             </div>
 
-            <!-- Login View -->
             <div id="loginView" style="display:none;">
                 <input type="email" id="loginEmail" class="pill-input" placeholder="Email address">
                 <input type="password" id="loginPassword" class="pill-input" placeholder="Password">
-                <button type="button" class="grad-btn" onclick="handleLogin()">LOGIN</button>
+                <button type="button" id="btnLoginAccount" class="grad-btn">LOGIN</button>
 
                 <div class="forgot-wrap">
                     <a href="forgot.html">Forgot Password?</a>
                 </div>
 
                 <div class="switch-auth-line">
-                    New user? <span class="link-action" onclick="toggleMode('signup')">Create Account</span>
+                    New user? <span id="goSignupLink" class="link-action">Create Account</span>
                 </div>
             </div>
 
@@ -374,7 +367,6 @@
         </div>
     </div>
 
-    <!-- Feed Screen -->
     <div id="appScreen">
         <header class="topbar">
             <span class="top-brand">Students Book</span>
@@ -383,7 +375,7 @@
                 <a href="home.html" class="nav-pill">Home</a>
                 <a href="notes.html" class="nav-pill">Notes</a>
                 <a href="profile.html" class="nav-pill">Profile</a>
-                <button type="button" class="logout-pill" onclick="handleLogout()">Logout</button>
+                <button type="button" id="btnLogout" class="logout-pill">Logout</button>
             </nav>
         </header>
 
@@ -394,15 +386,15 @@
 
                 <div id="imgPreviewBox" class="preview-wrap">
                     <img id="imgPreviewTag" src="" alt="Preview">
-                    <button type="button" class="del-img" onclick="removePhoto()">✕</button>
+                    <button type="button" id="btnRemovePhoto" class="del-img">✕</button>
                 </div>
 
                 <div class="composer-actions">
                     <label class="pick-photo-btn">
                         📷 Photo
-                        <input type="file" id="postPhotoInput" accept="image/*" hidden onchange="handlePhoto(event)">
+                        <input type="file" id="postPhotoInput" accept="image/*" hidden>
                     </label>
-                    <button type="button" class="publish-btn" onclick="publishPost()">POST</button>
+                    <button type="button" id="btnPublishPost" class="publish-btn">POST</button>
                 </div>
                 <div id="postMsg" class="status-text"></div>
             </section>
@@ -412,280 +404,310 @@
     </div>
 
     <script>
-        const fallbackConfig = {
-          apiKey: "AIzaSyAq7R-qdVf3addpDpYknfenJ0ymLSgMAE8",
-          authDomain: "student-book-d4af8.firebaseapp.com",
-          projectId: "student-book-d4af8",
-          storageBucket: "student-book-d4af8.firebasestorage.app",
-          messagingSenderId: "748043244266",
-          appId: "1:748043244266:web:aebbb863abf06acc91fd93",
-          measurementId: "G-GHXPWYXG4G"
-        };
+        (function () {
+            const fallbackConfig = {
+                apiKey: "AIzaSyAq7R-qdVf3addpDpYknfenJ0ymLSgMAE8",
+                authDomain: "student-book-d4af8.firebaseapp.com",
+                projectId: "student-book-d4af8",
+                storageBucket: "student-book-d4af8.firebasestorage.app",
+                messagingSenderId: "748043244266",
+                appId: "1:748043244266:web:aebbb863abf06acc91fd93",
+                measurementId: "G-GHXPWYXG4G"
+            };
 
-        const cfg = (typeof firebaseConfig !== "undefined") ? firebaseConfig : fallbackConfig;
-        if (typeof firebase !== "undefined" && !firebase.apps.length) {
-            firebase.initializeApp(cfg);
-        }
+            let fbAuth = null;
+            let fbDb = null;
 
-        const auth = (typeof auth !== "undefined") ? auth : (typeof firebase !== "undefined" ? firebase.auth() : null);
-        const db = (typeof db !== "undefined") ? db : (typeof firebase !== "undefined" ? firebase.firestore() : null);
+            try {
+                const cfg = (typeof window.firebaseConfig !== "undefined") ? window.firebaseConfig : fallbackConfig;
+                if (typeof firebase !== "undefined") {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(cfg);
+                    }
+                    fbAuth = firebase.auth();
+                    fbDb = firebase.firestore();
+                }
+            } catch (err) {}
 
-        const SESSION_KEY = "sb_grad_session_v1";
-        const USERS_KEY = "sb_grad_users_v1";
-        const POSTS_KEY = "sb_grad_posts_v1";
+            const SESSION_KEY = "sb_grad_session_v2";
+            const USERS_KEY = "sb_grad_users_v2";
+            const POSTS_KEY = "sb_grad_posts_v2";
 
-        let currentUser = null;
-        let selectedPhoto = "";
-        let unsubFeed = null;
+            let currentUser = null;
+            let selectedPhoto = "";
+            let unsubFeed = null;
 
-        function toggleMode(mode) {
-            const login = mode === "login";
-            document.getElementById("loginView").style.display = login ? "block" : "none";
-            document.getElementById("signupView").style.display = login ? "none" : "block";
-            setMsg("authMsg", "", false);
-        }
-
-        function setMsg(id, text, isErr) {
-            const el = document.getElementById(id);
-            el.style.color = isErr ? "#d93025" : "#16a34a";
-            el.textContent = text;
-        }
-
-        function getList(key) {
-            try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; }
-        }
-
-        function saveList(key, list) {
-            try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
-        }
-
-        function enterFeed(profile) {
-            currentUser = profile;
-            try { localStorage.setItem(SESSION_KEY, JSON.stringify(profile)); } catch (e) {}
-            document.getElementById("authScreen").style.display = "none";
-            document.getElementById("appScreen").style.display = "block";
-            document.getElementById("activeUserBadge").textContent = `${profile.name} • ${profile.level || "Student"}`;
-            setMsg("authMsg", "", false);
-            loadFeed();
-        }
-
-        async function handleSignup() {
-            const name = document.getElementById("signupName").value.trim();
-            const level = document.getElementById("signupLevel").value;
-            const email = document.getElementById("signupEmail").value.trim();
-            const password = document.getElementById("signupPassword").value;
-
-            if (!name || !email || password.length < 6) {
-                setMsg("authMsg", "Naam, email aur kam se kam 6 characters ka password bharein.", true);
-                return;
+            function toggleMode(mode) {
+                const isLogin = mode === "login";
+                document.getElementById("loginView").style.display = isLogin ? "block" : "none";
+                document.getElementById("signupView").style.display = isLogin ? "none" : "block";
+                setMsg("authMsg", "", false);
             }
 
-            setMsg("authMsg", "Account ban raha hai...", false);
+            function setMsg(id, text, isErr) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.style.color = isErr ? "#d93025" : "#16a34a";
+                el.textContent = text;
+            }
 
-            if (auth) {
+            function getList(key) {
                 try {
-                    const cred = await auth.createUserWithEmailAndPassword(email, password);
-                    await cred.user.updateProfile({ displayName: name });
-                    const profile = { uid: cred.user.uid, name, level, email };
-                    if (db) {
-                        try {
-                            await db.collection("users").doc(cred.user.uid).set({
-                                ...profile,
-                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                            });
-                        } catch (e) {}
-                    }
-                    enterFeed(profile);
-                    return;
+                    return JSON.parse(localStorage.getItem(key) || "[]");
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveList(key, list) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(list));
                 } catch (e) {}
             }
 
-            const users = getList(USERS_KEY);
-            const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-            if (found) {
-                found.name = name;
-                found.level = level;
-                found.password = password;
+            function enterFeed(profile) {
+                currentUser = profile;
+                try {
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
+                } catch (e) {}
+                document.getElementById("authScreen").style.display = "none";
+                document.getElementById("appScreen").style.display = "block";
+                document.getElementById("activeUserBadge").textContent = `${profile.name} • ${profile.level || "Student"}`;
+                setMsg("authMsg", "", false);
+                loadFeed();
+            }
+
+            async function handleSignup() {
+                const name = document.getElementById("signupName").value.trim();
+                const level = document.getElementById("signupLevel").value;
+                const email = document.getElementById("signupEmail").value.trim();
+                const password = document.getElementById("signupPassword").value;
+
+                if (!name || !email || password.length < 6) {
+                    setMsg("authMsg", "Naam, email aur kam se kam 6 characters ka password bharein.", true);
+                    return;
+                }
+
+                setMsg("authMsg", "Account ban raha hai...", false);
+
+                if (fbAuth) {
+                    try {
+                        const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
+                        await cred.user.updateProfile({ displayName: name });
+                        const profile = { uid: cred.user.uid, name, level, email };
+                        if (fbDb) {
+                            try {
+                                await fbDb.collection("users").doc(cred.user.uid).set({
+                                    ...profile,
+                                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                                });
+                            } catch (e) {}
+                        }
+                        enterFeed(profile);
+                        return;
+                    } catch (e) {}
+                }
+
+                const users = getList(USERS_KEY);
+                const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+                if (found) {
+                    found.name = name;
+                    found.level = level;
+                    found.password = password;
+                    saveList(USERS_KEY, users);
+                    enterFeed(found);
+                    return;
+                }
+
+                const created = { uid: "u_" + Date.now(), name, level, email, password };
+                users.push(created);
                 saveList(USERS_KEY, users);
-                enterFeed(found);
-                return;
+                enterFeed(created);
             }
 
-            const created = { uid: "u_" + Date.now(), name, level, email, password };
-            users.push(created);
-            saveList(USERS_KEY, users);
-            enterFeed(created);
-        }
+            async function handleLogin() {
+                const email = document.getElementById("loginEmail").value.trim();
+                const password = document.getElementById("loginPassword").value;
 
-        async function handleLogin() {
-            const email = document.getElementById("loginEmail").value.trim();
-            const password = document.getElementById("loginPassword").value;
-
-            if (!email || !password) {
-                setMsg("authMsg", "Email aur password darj karein.", true);
-                return;
-            }
-
-            setMsg("authMsg", "Logging in...", false);
-
-            if (auth) {
-                try {
-                    const cred = await auth.signInWithEmailAndPassword(email, password);
-                    let profile = {
-                        uid: cred.user.uid,
-                        name: cred.user.displayName || email.split("@")[0],
-                        level: "Student",
-                        email: cred.user.email
-                    };
-                    if (db) {
-                        try {
-                            const doc = await db.collection("users").doc(cred.user.uid).get();
-                            if (doc.exists) profile = { ...profile, ...doc.data() };
-                        } catch (e) {}
-                    }
-                    enterFeed(profile);
+                if (!email || !password) {
+                    setMsg("authMsg", "Email aur password darj karein.", true);
                     return;
-                } catch (e) {}
+                }
+
+                setMsg("authMsg", "Logging in...", false);
+
+                if (fbAuth) {
+                    try {
+                        const cred = await fbAuth.signInWithEmailAndPassword(email, password);
+                        let profile = {
+                            uid: cred.user.uid,
+                            name: cred.user.displayName || email.split("@")[0],
+                            level: "Student",
+                            email: cred.user.email
+                        };
+                        if (fbDb) {
+                            try {
+                                const doc = await fbDb.collection("users").doc(cred.user.uid).get();
+                                if (doc.exists) profile = { ...profile, ...doc.data() };
+                            } catch (e) {}
+                        }
+                        enterFeed(profile);
+                        return;
+                    } catch (e) {}
+                }
+
+                const users = getList(USERS_KEY);
+                const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+                if (existing) {
+                    enterFeed(existing);
+                    return;
+                }
+
+                enterFeed({
+                    uid: "u_" + Date.now(),
+                    name: email.split("@")[0],
+                    level: "Student",
+                    email
+                });
             }
 
-            const users = getList(USERS_KEY);
-            const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
-            if (existing) {
-                enterFeed(existing);
-                return;
+            async function handleLogout() {
+                if (unsubFeed) {
+                    unsubFeed();
+                    unsubFeed = null;
+                }
+                if (fbAuth) {
+                    try { await fbAuth.signOut(); } catch (e) {}
+                }
+                currentUser = null;
+                try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+                document.getElementById("appScreen").style.display = "none";
+                document.getElementById("authScreen").style.display = "flex";
             }
 
-            enterFeed({
-                uid: "u_" + Date.now(),
-                name: email.split("@")[0],
-                level: "Student",
-                email
-            });
-        }
-
-        async function handleLogout() {
-            if (unsubFeed) { unsubFeed(); unsubFeed = null; }
-            if (auth) { try { await auth.signOut(); } catch (e) {} }
-            currentUser = null;
-            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-            document.getElementById("appScreen").style.display = "none";
-            document.getElementById("authScreen").style.display = "flex";
-        }
-
-        function handlePhoto(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement("canvas");
-                    const maxW = 800;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                    selectedPhoto = canvas.toDataURL("image/jpeg", 0.68);
-                    document.getElementById("imgPreviewTag").src = selectedPhoto;
-                    document.getElementById("imgPreviewBox").style.display = "block";
+            function handlePhoto(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement("canvas");
+                        const maxW = 800;
+                        const scale = Math.min(1, maxW / img.width);
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                        selectedPhoto = canvas.toDataURL("image/jpeg", 0.68);
+                        document.getElementById("imgPreviewTag").src = selectedPhoto;
+                        document.getElementById("imgPreviewBox").style.display = "block";
+                    };
+                    img.src = ev.target.result;
                 };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function removePhoto() {
-            selectedPhoto = "";
-            document.getElementById("postPhotoInput").value = "";
-            document.getElementById("imgPreviewBox").style.display = "none";
-        }
-
-        async function publishPost() {
-            if (!currentUser) return;
-            const text = document.getElementById("postText").value.trim();
-            if (!text && !selectedPhoto) {
-                setMsg("postMsg", "Kuch likhein ya photo select karein.", true);
-                return;
+                reader.readAsDataURL(file);
             }
 
-            const postObj = {
-                id: "p_" + Date.now(),
-                authorUid: currentUser.uid,
-                authorName: currentUser.name,
-                authorLevel: currentUser.level || "Student",
-                content: text,
-                imageUrl: selectedPhoto,
-                createdMillis: Date.now()
-            };
-
-            const localPosts = getList(POSTS_KEY);
-            localPosts.unshift(postObj);
-            saveList(POSTS_KEY, localPosts);
-            renderPosts(localPosts);
-
-            if (db) {
-                try {
-                    await db.collection("posts").add({
-                        ...postObj,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                } catch (e) {}
+            function removePhoto() {
+                selectedPhoto = "";
+                document.getElementById("postPhotoInput").value = "";
+                document.getElementById("imgPreviewBox").style.display = "none";
             }
 
-            document.getElementById("postText").value = "";
-            removePhoto();
-            setMsg("postMsg", "Post publish ho gayi!", false);
-        }
+            async function publishPost() {
+                if (!currentUser) return;
+                const text = document.getElementById("postText").value.trim();
+                if (!text && !selectedPhoto) {
+                    setMsg("postMsg", "Kuch likhein ya photo select karein.", true);
+                    return;
+                }
 
-        function loadFeed() {
-            renderPosts(getList(POSTS_KEY));
-            if (unsubFeed) unsubFeed();
-            if (db) {
-                try {
-                    unsubFeed = db.collection("posts")
-                        .orderBy("createdMillis", "desc")
-                        .onSnapshot((snap) => {
-                            const arr = [];
-                            snap.forEach(d => arr.push(d.data()));
-                            if (arr.length) renderPosts(arr);
-                        }, () => {});
-                } catch (e) {}
+                const postObj = {
+                    id: "p_" + Date.now(),
+                    authorUid: currentUser.uid,
+                    authorName: currentUser.name,
+                    authorLevel: currentUser.level || "Student",
+                    content: text,
+                    imageUrl: selectedPhoto,
+                    createdMillis: Date.now()
+                };
+
+                const localPosts = getList(POSTS_KEY);
+                localPosts.unshift(postObj);
+                saveList(POSTS_KEY, localPosts);
+                renderPosts(localPosts);
+
+                if (fbDb) {
+                    try {
+                        await fbDb.collection("posts").add({
+                            ...postObj,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } catch (e) {}
+                }
+
+                document.getElementById("postText").value = "";
+                removePhoto();
+                setMsg("postMsg", "Post publish ho gayi!", false);
             }
-        }
 
-        function esc(s) {
-            return String(s || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
-
-        function renderPosts(posts) {
-            const box = document.getElementById("postsContainer");
-            if (!posts || !posts.length) {
-                box.innerHTML = `<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">Abhi koi post nahi hai. Upar se apni pehli post share karein!</div>`;
-                return;
+            function loadFeed() {
+                renderPosts(getList(POSTS_KEY));
+                if (unsubFeed) unsubFeed();
+                if (fbDb) {
+                    try {
+                        unsubFeed = fbDb.collection("posts")
+                            .orderBy("createdMillis", "desc")
+                            .onSnapshot((snap) => {
+                                const arr = [];
+                                snap.forEach(d => arr.push(d.data()));
+                                if (arr.length) renderPosts(arr);
+                            }, () => {});
+                    } catch (e) {}
+                }
             }
-            box.innerHTML = posts.map(p => {
-                const txt = p.content ? `<div class="post-body">${esc(p.content)}</div>` : "";
-                const pic = p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" alt="Post image">` : "";
-                return `
-                    <article class="box-card">
-                        <div class="post-author">${esc(p.authorName)}</div>
-                        <div class="post-sub">${esc(p.authorLevel || "Student")}</div>
-                        ${txt}
-                        ${pic}
-                    </article>
-                `;
-            }).join("");
-        }
 
-        try {
-            const saved = localStorage.getItem(SESSION_KEY);
-            if (saved) enterFeed(JSON.parse(saved));
-        } catch (e) {}
+            function esc(s) {
+                return String(s || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function renderPosts(posts) {
+                const box = document.getElementById("postsContainer");
+                if (!posts || !posts.length) {
+                    box.innerHTML = `<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">Abhi koi post nahi hai. Upar se apni pehli post share karein!</div>`;
+                    return;
+                }
+                box.innerHTML = posts.map(p => {
+                    const txt = p.content ? `<div class="post-body">${esc(p.content)}</div>` : "";
+                    const pic = p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" alt="Post image">` : "";
+                    return `
+                        <article class="box-card">
+                            <div class="post-author">${esc(p.authorName)}</div>
+                            <div class="post-sub">${esc(p.authorLevel || "Student")}</div>
+                            ${txt}
+                            ${pic}
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("btnCreateAccount").addEventListener("click", handleSignup);
+            document.getElementById("btnLoginAccount").addEventListener("click", handleLogin);
+            document.getElementById("goLoginLink").addEventListener("click", () => toggleMode("login"));
+            document.getElementById("goSignupLink").addEventListener("click", () => toggleMode("signup"));
+            document.getElementById("btnLogout").addEventListener("click", handleLogout);
+            document.getElementById("postPhotoInput").addEventListener("change", handlePhoto);
+            document.getElementById("btnRemovePhoto").addEventListener("click", removePhoto);
+            document.getElementById("btnPublishPost").addEventListener("click", publishPost);
+
+            try {
+                const saved = localStorage.getItem(SESSION_KEY);
+                if (saved) enterFeed(JSON.parse(saved));
+            } catch (e) {}
+        })();
     </script>
 </body>
 </html>
-l
