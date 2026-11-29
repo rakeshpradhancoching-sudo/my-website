@@ -1,133 +1,201 @@
 <!DOCTYPE html>
-<html lang="or">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SB | Home Feed</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>Students Book | Study Feed</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --sb-pink: #ff0080; --sb-purple: #7928ca; --sb-blue: #1877f2; --sb-bg: #f0f2f5; }
-        body { font-family: 'Poppins', sans-serif; background: var(--sb-bg); margin: 0; padding-bottom: 70px; }
-
-        /* Navigation Bar */
-        nav { 
-            background: linear-gradient(135deg, var(--sb-pink), var(--sb-purple), var(--sb-blue)); 
-            padding: 15px; display: flex; justify-content: space-between; align-items: center; 
-            color: white; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f2f4f8;
+            color: #222;
         }
-        .user-profile-link { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-        .nav-pfp { width: 35px; height: 35px; background: white; color: var(--sb-pink); border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
-
-        /* Post Creation Box */
-        .post-card { background: white; margin: 15px; padding: 15px; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .post-input { width: 100%; border: none; background: #f0f2f5; padding: 12px 20px; border-radius: 25px; outline: none; box-sizing: border-box; font-family: inherit; }
-        .post-btn { background: var(--sb-pink); color: white; border: none; padding: 8px 25px; border-radius: 20px; font-weight: bold; cursor: pointer; margin-top: 10px; float: right; }
-
-        /* Feed Posts */
-        #feed { margin-top: 20px; }
-        .feed-item { background: white; margin: 15px; padding: 15px; border-radius: 20px; border-left: 5px solid var(--sb-blue); position: relative; }
-        .feed-user { font-weight: 800; color: var(--sb-purple); font-size: 14px; }
-        .feed-text { margin: 10px 0; font-size: 15px; color: #333; }
-        .feed-time { font-size: 10px; color: #999; }
-
-        /* Bottom Menu */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #eee; }
-        .nav-item { text-decoration: none; color: #888; font-size: 11px; text-align: center; font-weight: 600; }
-        .nav-item.active { color: var(--sb-pink); }
+        header {
+            background: linear-gradient(90deg, #ff0080, #7928ca);
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .brand { font-weight: 700; font-size: 18px; }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 18px auto;
+            padding: 0 14px 40px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        }
+        .user-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+            color: #444;
+        }
+        textarea {
+            width: 100%;
+            min-height: 85px;
+            border-radius: 12px;
+            border: 1px solid #dce1e7;
+            padding: 12px;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            resize: vertical;
+            margin-top: 8px;
+        }
+        .post-btn {
+            margin-top: 10px;
+            background: #7928ca;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .post-item {
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .post-author { font-weight: 700; font-size: 14px; color: #7928ca; }
+        .post-level { font-size: 11px; color: #777; margin-left: 6px; }
+        .post-text { margin-top: 6px; font-size: 14px; white-space: pre-wrap; }
     </style>
 </head>
 <body>
 
-<nav>
-    <div style="font-weight: 800; font-size: 22px;">SB PRO</div>
-    <div class="user-profile-link" onclick="window.location.href='profile.html'">
-        <span id="navName">Loading...</span>
-        <div class="nav-pfp" id="navInitial">?</div>
+<header>
+    <div class="brand">Students Book</div>
+    <button class="logout-btn" onclick="logoutUser()">Logout</button>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="user-meta">
+            <div><strong id="userName">Loading...</strong> (<span id="userLevel">-</span>)</div>
+            <div>Points: <strong id="userPoints">0</strong></div>
+        </div>
     </div>
-</nav>
 
-<div class="post-card">
-    <input type="text" id="postText" class="post-input" placeholder="Share a doubt or notes...">
-    <button class="post-btn" onclick="submitPost()">Post</button>
-    <div style="clear: both;"></div>
+    <div class="card">
+        <strong>Share a Note, Tip or Question</strong>
+        <textarea id="postInput" placeholder="Koi study note, question, ya helpful tip likhein..."></textarea>
+        <button class="post-btn" onclick="createPost()">Post Share Karein</button>
+    </div>
+
+    <div class="card">
+        <strong>Community Study Feed</strong>
+        <div id="feedList">Loading posts...</div>
+    </div>
 </div>
 
-<div id="feed">
-    <p style="text-align: center; color: #999;">Fetching posts...</p>
-</div>
-
-<div class="bottom-nav">
-    <a href="home.html" class="nav-item active">🏠<br>Home</a>
-    <a href="notes.html" class="nav-item">📚<br>Notes</a>
-    <a href="profile.html" class="nav-item">👤<br>Profile</a>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="config.js"></script>
 
 <script>
-    // --- APNI CONFIG YAHAN PASTE KAREIN ---
-    const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
-    };
+    let currentUserProfile = null;
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    let currentUserName = "";
-
-    // 1. User Safety & Info Fetch
-    auth.onAuthStateChanged(user => {
+    auth.onAuthStateChanged(async (user) => {
         if (!user) {
-            window.location.href = "index.html"; // Login nahi hai toh bahar pheko
-        } else {
-            db.collection('users').doc(user.uid).get().then(doc => {
-                if (doc.exists) {
-                    currentUserName = doc.data().name;
-                    document.getElementById('navName').innerText = currentUserName;
-                    document.getElementById('navInitial').innerText = currentUserName.charAt(0).toUpperCase();
-                }
-            });
+            window.location.href = "index.html";
+            return;
         }
+
+        const docSnap = await db.collection('users').doc(user.uid).get();
+        if (docSnap.exists) {
+            currentUserProfile = docSnap.data();
+        } else {
+            currentUserProfile = {
+                uid: user.uid,
+                name: user.displayName || user.email.split('@')[0],
+                education_level: "Student",
+                points: 50
+            };
+        }
+
+        document.getElementById('userName').textContent = currentUserProfile.name;
+        document.getElementById('userLevel').textContent = currentUserProfile.education_level || "Student";
+        document.getElementById('userPoints').textContent = currentUserProfile.points ?? 50;
+
+        loadPosts();
     });
 
-    // 2. Add New Post
-    function submitPost() {
-        const text = document.getElementById('postText').value;
-        if (!text) return alert("Kuch toh likhiye!");
+    async function createPost() {
+        const textEl = document.getElementById('postInput');
+        const text = textEl.value.trim();
+        if (!text || !auth.currentUser) return;
 
-        db.collection('posts').add({
+        await db.collection('posts').add({
+            uid: auth.currentUser.uid,
+            authorName: currentUserProfile ? currentUserProfile.name : "Student",
+            educationLevel: currentUserProfile ? (currentUserProfile.education_level || "") : "",
             content: text,
-            userName: currentUserName,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        }).then(() => {
-            document.getElementById('postText').value = ""; // Clear input
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+
+        textEl.value = '';
+        loadPosts();
     }
 
-    // 3. Real-time Feed Update
-    db.collection('posts').orderBy('timestamp', 'desc').onSnapshot(snapshot => {
-        const feedDiv = document.getElementById('feed');
-        feedDiv.innerHTML = ""; // Clear old posts
-        
-        snapshot.forEach(doc => {
-            const post = doc.data();
-            feedDiv.innerHTML += `
-                <div class="feed-item">
-                    <span class="feed-user">${post.userName}</span>
-                    <p class="feed-text">${post.content}</p>
-                    <span class="feed-time">Sent from RK Coaching Hub</span>
-                </div>
-            `;
-        });
-    });
+    async function loadPosts() {
+        const feedEl = document.getElementById('feedList');
+        try {
+            const snap = await db.collection('posts').orderBy('createdAt', 'desc').limit(30).get();
+            if (snap.empty) {
+                feedEl.innerHTML = "<p style='color:#777; font-size:13px;'>Abhi koi post nahi hai. Pehli post aap karein!</p>";
+                return;
+            }
+
+            let html = '';
+            snap.forEach(doc => {
+                const p = doc.data();
+                const safeName = (p.authorName || 'Student').replace(/</g, '&lt;');
+                const safeLevel = (p.educationLevel || '').replace(/</g, '&lt;');
+                const safeContent = (p.content || '').replace(/</g, '&lt;');
+                html += `
+                    <div class="post-item">
+                        <span class="post-author">${safeName}</span>
+                        <span class="post-level">${safeLevel}</span>
+                        <div class="post-text">${safeContent}</div>
+                    </div>
+                `;
+            });
+            feedEl.innerHTML = html;
+        } catch (err) {
+            feedEl.innerHTML = "<p style='color:#d93025; font-size:12px;'>Feed load error: " + err.message + "</p>";
+        }
+    }
+
+    async function logoutUser() {
+        await auth.signOut();
+        window.location.href = "index.html";
+    }
 </script>
 
 </body>
