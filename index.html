@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Students Book | Study Feed</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Students Book</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <style>
         :root {
             --fb-blue: #1877f2;
-            --fb-blue-dark: #166fe5;
-            --fb-bg: #f0f2f5;
-            --fb-card: #ffffff;
-            --fb-text: #050505;
-            --fb-muted: #65676b;
-            --fb-border: #dadde1;
-            --fb-hover: #e4e6eb;
+            --fb-blue-hover: #166fe5;
+            --fb-green: #42b72a;
+            --fb-green-hover: #36a420;
+            --fb-soft: #e7f3ff;
+            --bg-gray: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #050505;
+            --text-sub: #65676b;
+            --border-light: #dadde1;
         }
 
         * {
@@ -23,23 +28,143 @@
 
         body {
             margin: 0;
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--fb-bg);
-            color: var(--fb-text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-main);
         }
 
-        /* Top Facebook-style Navbar */
-        .navbar {
-            background: var(--fb-card);
-            height: 58px;
+        /* FB Auth Screen */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px;
+            background: var(--bg-gray);
+        }
+
+        .auth-layout {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .auth-brand h1 {
+            margin: 0;
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--fb-blue);
+            letter-spacing: -1px;
+        }
+
+        .auth-brand p {
+            margin: 12px 0 0;
+            font-size: 20px;
+            line-height: 1.4;
+            color: #1c1e21;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: var(--bg-gray);
+            color: var(--text-sub);
+            padding: 9px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--fb-soft);
+            color: var(--fb-blue);
+        }
+
+        .auth-input,
+        .auth-select {
+            width: 100%;
+            padding: 11px 13px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .auth-input:focus {
+            border-color: var(--fb-blue);
+        }
+
+        .auth-submit {
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            background: var(--fb-blue);
+            cursor: pointer;
+        }
+
+        .auth-submit:hover {
+            background: var(--fb-blue-hover);
+        }
+
+        .auth-submit.signup-btn {
+            background: var(--fb-green);
+        }
+
+        .auth-submit.signup-btn:hover {
+            background: var(--fb-green-hover);
+        }
+
+        .auth-status {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            min-height: 18px;
+            text-align: center;
+        }
+
+        /* Main Feed Screen */
+        #appScreen {
+            display: none;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            height: 56px;
+            background: var(--card-bg);
             padding: 0 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            gap: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
         }
 
         .brand-left {
@@ -48,57 +173,76 @@
             gap: 10px;
         }
 
-        .brand-logo {
+        .logo-circle {
             width: 40px;
             height: 40px;
             border-radius: 50%;
             background: var(--fb-blue);
             color: #fff;
-            font-weight: 700;
-            font-size: 18px;
+            font-weight: 800;
+            font-size: 19px;
             display: grid;
             place-items: center;
         }
 
-        .brand-title {
-            font-weight: 700;
+        .brand-text {
             font-size: 19px;
+            font-weight: 800;
             color: var(--fb-blue);
-            letter-spacing: -0.3px;
         }
 
-        .nav-pill {
-            background: #e7f3ff;
+        .top-user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .active-user-pill {
+            background: var(--fb-soft);
             color: var(--fb-blue);
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             padding: 6px 12px;
             border-radius: 20px;
         }
 
-        /* Main Feed Container */
-        .feed-wrapper {
-            max-width: 600px;
+        .logout-btn {
+            border: none;
+            background: var(--bg-gray);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #e4e6eb;
+        }
+
+        .feed-container {
+            max-width: 620px;
             margin: 16px auto;
             padding: 0 12px 60px;
         }
 
-        .fb-card {
-            background: var(--fb-card);
+        .card {
+            background: var(--card-bg);
             border-radius: 10px;
             padding: 14px 16px;
             margin-bottom: 14px;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
         }
 
-        .composer-top {
+        .composer-row {
             display: flex;
             gap: 10px;
-            align-items: center;
-            margin-bottom: 10px;
+            align-items: flex-start;
         }
 
-        .user-avatar {
+        .avatar {
             width: 40px;
             height: 40px;
             border-radius: 50%;
@@ -111,55 +255,38 @@
             flex-shrink: 0;
         }
 
-        .author-fields {
-            display: flex;
+        .composer-box {
             flex: 1;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .author-fields input,
-        .author-fields select {
-            flex: 1 1 130px;
-            padding: 8px 12px;
-            border-radius: 20px;
-            border: none;
-            background: var(--fb-bg);
-            font-family: 'Poppins', sans-serif;
-            font-size: 12px;
-            color: var(--fb-text);
-            outline: none;
         }
 
         textarea {
             width: 100%;
             min-height: 76px;
             border: none;
-            background: var(--fb-bg);
+            background: var(--bg-gray);
             border-radius: 12px;
             padding: 12px;
-            font-family: 'Poppins', sans-serif;
+            font-family: inherit;
             font-size: 14px;
-            color: var(--fb-text);
+            color: var(--text-main);
             resize: vertical;
             outline: none;
         }
 
         .preview-box {
-            margin-top: 10px;
             display: none;
             position: relative;
+            margin-top: 10px;
         }
 
         .preview-box img {
             width: 100%;
-            max-height: 300px;
+            max-height: 310px;
             object-fit: cover;
             border-radius: 8px;
-            border: 1px solid var(--fb-border);
         }
 
-        .remove-photo-btn {
+        .remove-img {
             position: absolute;
             top: 8px;
             right: 8px;
@@ -167,101 +294,79 @@
             height: 28px;
             border-radius: 50%;
             border: none;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(0, 0, 0, 0.7);
             color: #fff;
-            font-size: 14px;
             cursor: pointer;
         }
 
         .divider {
             height: 1px;
-            background: var(--fb-border);
+            background: #e4e6eb;
             margin: 12px 0;
         }
 
-        .composer-actions {
+        .composer-footer {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
             gap: 10px;
+            align-items: center;
         }
 
         .photo-btn {
             flex: 1;
-            background: var(--fb-bg);
-            color: var(--fb-text);
-            border: none;
-            border-radius: 8px;
+            background: var(--bg-gray);
+            color: var(--text-main);
             padding: 9px 12px;
-            font-family: 'Poppins', sans-serif;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
-            cursor: pointer;
             text-align: center;
-            transition: background 0.15s;
+            cursor: pointer;
         }
 
-        .photo-btn:hover {
-            background: var(--fb-hover);
-        }
-
-        .submit-post-btn {
+        .post-submit {
             flex: 1;
             background: var(--fb-blue);
             color: #fff;
             border: none;
-            border-radius: 8px;
             padding: 9px 14px;
-            font-family: 'Poppins', sans-serif;
+            border-radius: 8px;
+            font-family: inherit;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 0.15s;
         }
 
-        .submit-post-btn:hover {
-            background: var(--fb-blue-dark);
-        }
-
-        .status-msg {
+        .post-msg {
             font-size: 12px;
+            font-weight: 600;
             margin-top: 8px;
             min-height: 16px;
-            font-weight: 500;
         }
 
-        /* Feed Post Cards */
         .post-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .post-author-wrap {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .post-name {
-            font-weight: 600;
+        .post-author {
             font-size: 14px;
-            color: var(--fb-text);
+            font-weight: 700;
         }
 
         .post-meta {
             font-size: 11px;
-            color: var(--fb-muted);
+            color: var(--text-sub);
         }
 
-        .post-caption {
+        .post-content {
             margin-top: 10px;
             font-size: 14px;
             line-height: 1.5;
             white-space: pre-wrap;
         }
 
-        .post-image {
+        .post-pic {
             width: 100%;
             max-height: 440px;
             object-fit: contain;
@@ -271,137 +376,235 @@
             border: 1px solid #ebedf0;
         }
 
-        .post-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px solid #ebedf0;
-        }
-
-        .like-btn {
-            background: transparent;
-            border: none;
-            color: var(--fb-muted);
-            font-family: 'Poppins', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .like-btn:hover,
-        .like-btn.liked {
-            background: #e7f3ff;
-            color: var(--fb-blue);
+        @media (max-width: 820px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 420px;
+            }
+            .auth-brand {
+                text-align: center;
+            }
+            .auth-brand h1 {
+                font-size: 36px;
+            }
+            .auth-brand p {
+                font-size: 16px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Top Navigation Bar -->
-    <header class="navbar">
-        <div class="brand-left">
-            <div class="brand-logo">SB</div>
-            <div class="brand-title">Students Book</div>
-        </div>
-        <div class="nav-pill"><span id="totalPosts">0</span> Posts</div>
-    </header>
+    <!-- FB Style Login / Create Account Screen -->
+    <div id="authScreen" class="auth-wrapper">
+        <div class="auth-layout">
+            <div class="auth-brand">
+                <h1>Students Book</h1>
+                <p>Apne naam se account banayein aur study notes, doubts, aur photos share karein.</p>
+            </div>
 
-    <!-- Main Feed -->
-    <main class="feed-wrapper">
-        <!-- Create Post Card -->
-        <section class="fb-card">
-            <div class="composer-top">
-                <div class="user-avatar" id="composerAvatar">R</div>
-                <div class="author-fields">
-                    <input type="text" id="postName" placeholder="Aapka naam" value="Rakesh Pradhan" oninput="updateAvatar()">
-                    <select id="postLevel">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button type="button" id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Log In</button>
+                    <button type="button" id="tabSignup" class="tab-btn" onclick="switchAuthTab('signup')">Create Account</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <input type="email" id="loginEmail" class="auth-input" placeholder="Email address">
+                    <input type="password" id="loginPassword" class="auth-input" placeholder="Password">
+                    <button type="button" class="auth-submit" onclick="handleLogin()">Log In</button>
+                </div>
+
+                <!-- Create Account Form -->
+                <div id="signupForm" style="display:none;">
+                    <input type="text" id="signupName" class="auth-input" placeholder="Apna Poora Naam">
+                    <select id="signupLevel" class="auth-select">
                         <option value="Class 6th-10th">Class 6th-10th</option>
                         <option value="Plus 2 (+2)">Plus 2 (+2)</option>
                         <option value="Graduation / B.Ed" selected>Graduation / B.Ed</option>
                         <option value="Competitive Exams">Competitive Exams</option>
                         <option value="Teacher / Mentor">Teacher / Mentor</option>
                     </select>
+                    <input type="email" id="signupEmail" class="auth-input" placeholder="Email address">
+                    <input type="password" id="signupPassword" class="auth-input" placeholder="New password (min 6 chars)">
+                    <button type="button" class="auth-submit signup-btn" onclick="handleSignup()">Create New Account</button>
                 </div>
+
+                <div id="authStatus" class="auth-status"></div>
             </div>
+        </div>
+    </div>
 
-            <textarea id="postText" placeholder="Koi study note, question, formula ya photo ke saath kuch likhein..."></textarea>
-
-            <div id="previewBox" class="preview-box">
-                <img id="previewImg" src="" alt="Selected preview">
-                <button type="button" class="remove-photo-btn" onclick="clearPhoto()">✕</button>
+    <!-- Main FB Feed Screen -->
+    <div id="appScreen">
+        <header class="topbar">
+            <div class="brand-left">
+                <div class="logo-circle">SB</div>
+                <div class="brand-text">Students Book</div>
             </div>
-
-            <div class="divider"></div>
-
-            <div class="composer-actions">
-                <label class="photo-btn">
-                    📷 Photo / Diagram
-                    <input type="file" id="photoInput" accept="image/*" hidden onchange="handlePhotoSelect(event)">
-                </label>
-                <button type="button" class="submit-post-btn" onclick="publishPost()">Post</button>
+            <div class="top-user-area">
+                <span id="currentUserBadge" class="active-user-pill">User</span>
+                <button type="button" class="logout-btn" onclick="handleLogout()">Log Out</button>
             </div>
+        </header>
 
-            <div id="statusMsg" class="status-msg"></div>
-        </section>
+        <main class="feed-container">
+            <section class="card">
+                <div class="composer-row">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div class="composer-box">
+                        <textarea id="postInput" placeholder="What's on your mind? Share a note or photo..."></textarea>
+                        <div id="previewBox" class="preview-box">
+                            <img id="previewImg" src="" alt="Preview">
+                            <button type="button" class="remove-img" onclick="clearSelectedPhoto()">✕</button>
+                        </div>
+                    </div>
+                </div>
 
-        <!-- Posts Feed -->
-        <section id="postsFeed"></section>
-    </main>
+                <div class="divider"></div>
+
+                <div class="composer-footer">
+                    <label class="photo-btn">
+                        📷 Photo
+                        <input type="file" id="photoInput" accept="image/*" hidden onchange="onPhotoPick(event)">
+                    </label>
+                    <button type="button" class="post-submit" onclick="submitFeedPost()">Post</button>
+                </div>
+
+                <div id="postStatus" class="post-msg"></div>
+            </section>
+
+            <section id="feedArea"></section>
+        </main>
+    </div>
 
     <script>
-        const STORAGE_KEY = "sb_fb_model_posts_v1";
-        let currentPhotoBase64 = "";
+        const firebaseConfig = {
+          apiKey: "AIzaSyAq7R-qdVf3addpDpYknfenJ0ymLSgMAE8",
+          authDomain: "student-book-d4af8.firebaseapp.com",
+          projectId: "student-book-d4af8",
+          storageBucket: "student-book-d4af8.firebasestorage.app",
+          messagingSenderId: "748043244266",
+          appId: "1:748043244266:web:aebbb863abf06acc91fd93",
+          measurementId: "G-GHXPWYXG4G"
+        };
 
-        const starterPosts = [
-            {
-                id: "p1",
-                name: "Rakesh Pradhan",
-                level: "Teacher / Mentor",
-                text: "Students Book ek open peer-learning feed hai jahan students aur mentors notes, doubts aur diagrams aapas mein share kar sakte hain.",
-                image: "",
-                time: "Just now",
-                likes: 12,
-                liked: false
-            },
-            {
-                id: "p2",
-                name: "Nibedita Pradhan",
-                level: "Education / Mentor",
-                text: "Study Tip: Har topic ke baad 3 key points likh kar revision karne se exam mein yaad rakhna kaafi aasan ho jaata hai.",
-                image: "",
-                time: "15 mins ago",
-                likes: 8,
-                liked: false
-            }
-        ];
-
-        function updateAvatar() {
-            const nameVal = document.getElementById("postName").value.trim() || "S";
-            document.getElementById("composerAvatar").textContent = nameVal.charAt(0).toUpperCase();
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
 
-        function loadStoredPosts() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(starterPosts));
-                return starterPosts;
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let activeProfile = null;
+        let pickedPhotoData = "";
+        let unsubscribePosts = null;
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === "login";
+            document.getElementById("tabLogin").classList.toggle("active", isLogin);
+            document.getElementById("tabSignup").classList.toggle("active", !isLogin);
+            document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+            document.getElementById("signupForm").style.display = isLogin ? "none" : "block";
+            setAuthMessage("");
+        }
+
+        function setAuthMessage(msg, isError = false) {
+            const el = document.getElementById("authStatus");
+            el.style.color = isError ? "#d93025" : "#1e8e5a";
+            el.textContent = msg;
+        }
+
+        async function handleSignup() {
+            const name = document.getElementById("signupName").value.trim();
+            const level = document.getElementById("signupLevel").value;
+            const email = document.getElementById("signupEmail").value.trim();
+            const password = document.getElementById("signupPassword").value;
+
+            if (!name || !email || password.length < 6) {
+                setAuthMessage("Naam, email aur kam se kam 6 characters ka password bharein.", true);
+                return;
             }
+
+            setAuthMessage("Account ban raha hai...");
             try {
-                return JSON.parse(raw);
+                const cred = await auth.createUserWithEmailAndPassword(email, password);
+                await cred.user.updateProfile({ displayName: name });
+                await db.collection("users").doc(cred.user.uid).set({
+                    uid: cred.user.uid,
+                    name: name,
+                    level: level,
+                    email: email,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                setAuthMessage("Account ban gaya!");
             } catch (err) {
-                return starterPosts;
+                setAuthMessage(err.message || "Signup mein dikkat aayi.", true);
             }
         }
 
-        function saveStoredPosts(posts) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        async function handleLogin() {
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            if (!email || !password) {
+                setAuthMessage("Email aur password darj karein.", true);
+                return;
+            }
+
+            setAuthMessage("Logging in...");
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                setAuthMessage("");
+            } catch (err) {
+                setAuthMessage(err.message || "Login mein dikkat aayi.", true);
+            }
         }
 
-        function handlePhotoSelect(event) {
+        async function handleLogout() {
+            if (unsubscribePosts) {
+                unsubscribePosts();
+                unsubscribePosts = null;
+            }
+            await auth.signOut();
+        }
+
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                let profile = {
+                    uid: user.uid,
+                    name: user.displayName || user.email.split("@")[0],
+                    level: "Student",
+                    email: user.email
+                };
+                try {
+                    const snap = await db.collection("users").doc(user.uid).get();
+                    if (snap.exists) {
+                        profile = { ...profile, ...snap.data() };
+                    }
+                } catch (e) {}
+
+                activeProfile = profile;
+                document.getElementById("authScreen").style.display = "none";
+                document.getElementById("appScreen").style.display = "block";
+                document.getElementById("currentUserBadge").textContent = profile.name;
+                document.getElementById("userAvatar").textContent = (profile.name || "U").charAt(0).toUpperCase();
+                document.getElementById("postInput").placeholder = `What's on your mind, ${profile.name}?`;
+                listenToPosts();
+            } else {
+                activeProfile = null;
+                if (unsubscribePosts) {
+                    unsubscribePosts();
+                    unsubscribePosts = null;
+                }
+                document.getElementById("appScreen").style.display = "none";
+                document.getElementById("authScreen").style.display = "flex";
+            }
+        });
+
+        function onPhotoPick(event) {
             const file = event.target.files[0];
             if (!file) return;
 
@@ -410,16 +613,16 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement("canvas");
-                    const maxWidth = 850;
-                    const scale = Math.min(1, maxWidth / img.width);
+                    const maxW = 800;
+                    const scale = Math.min(1, maxW / img.width);
                     canvas.width = img.width * scale;
                     canvas.height = img.height * scale;
 
                     const ctx = canvas.getContext("2d");
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    currentPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
-                    document.getElementById("previewImg").src = currentPhotoBase64;
+                    pickedPhotoData = canvas.toDataURL("image/jpeg", 0.68);
+                    document.getElementById("previewImg").src = pickedPhotoData;
                     document.getElementById("previewBox").style.display = "block";
                 };
                 img.src = e.target.result;
@@ -427,107 +630,94 @@
             reader.readAsDataURL(file);
         }
 
-        function clearPhoto() {
-            currentPhotoBase64 = "";
+        function clearSelectedPhoto() {
+            pickedPhotoData = "";
             document.getElementById("photoInput").value = "";
             document.getElementById("previewBox").style.display = "none";
         }
 
-        function publishPost() {
-            const name = document.getElementById("postName").value.trim() || "Student";
-            const level = document.getElementById("postLevel").value;
-            const text = document.getElementById("postText").value.trim();
-            const statusEl = document.getElementById("statusMsg");
+        async function submitFeedPost() {
+            if (!activeProfile) return;
+            const text = document.getElementById("postInput").value.trim();
+            const msgEl = document.getElementById("postStatus");
 
-            if (!text && !currentPhotoBase64) {
-                statusEl.style.color = "#d93025";
-                statusEl.textContent = "Kuch likhein ya photo add karein.";
+            if (!text && !pickedPhotoData) {
+                msgEl.style.color = "#d93025";
+                msgEl.textContent = "Kuch likhein ya photo select karein.";
                 return;
             }
 
-            const posts = loadStoredPosts();
-            posts.unshift({
-                id: "post_" + Date.now(),
-                name: name,
-                level: level,
-                text: text,
-                image: currentPhotoBase64,
-                time: "Just now",
-                likes: 0,
-                liked: false
-            });
+            msgEl.style.color = "#1877f2";
+            msgEl.textContent = "Posting...";
 
-            saveStoredPosts(posts);
-            document.getElementById("postText").value = "";
-            clearPhoto();
-            statusEl.style.color = "#1e8e5a";
-            statusEl.textContent = "Post feed mein share ho gayi!";
-            renderPosts();
-        }
-
-        function toggleLike(postId) {
-            const posts = loadStoredPosts();
-            const target = posts.find(p => p.id === postId);
-            if (!target) return;
-
-            if (target.liked) {
-                target.liked = false;
-                target.likes = Math.max(0, (target.likes || 0) - 1);
-            } else {
-                target.liked = true;
-                target.likes = (target.likes || 0) + 1;
+            try {
+                await db.collection("posts").add({
+                    authorUid: activeProfile.uid,
+                    authorName: activeProfile.name,
+                    authorLevel: activeProfile.level || "Student",
+                    content: text,
+                    imageUrl: pickedPhotoData,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                document.getElementById("postInput").value = "";
+                clearSelectedPhoto();
+                msgEl.style.color = "#1e8e5a";
+                msgEl.textContent = "Post publish ho gayi!";
+            } catch (err) {
+                msgEl.style.color = "#d93025";
+                msgEl.textContent = err.message || "Post save nahi ho paayi.";
             }
-
-            saveStoredPosts(posts);
-            renderPosts();
         }
 
-        function escapeHtml(value) {
-            return String(value || "")
+        function listenToPosts() {
+            if (unsubscribePosts) unsubscribePosts();
+            unsubscribePosts = db.collection("posts")
+                .orderBy("createdAt", "desc")
+                .onSnapshot((snapshot) => {
+                    const items = [];
+                    snapshot.forEach(doc => items.push(doc.data()));
+                    renderPosts(items);
+                }, (err) => {
+                    document.getElementById("feedArea").innerHTML =
+                        `<div class="card" style="color:#d93025; font-size:13px;">Firestore read error: ${esc(err.message)}</div>`;
+                });
+        }
+
+        function esc(str) {
+            return String(str || "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
         }
 
-        function renderPosts() {
-            const posts = loadStoredPosts();
-            const feedEl = document.getElementById("postsFeed");
-            document.getElementById("totalPosts").textContent = posts.length;
+        function renderPosts(posts) {
+            const feedEl = document.getElementById("feedArea");
+            if (!posts.length) {
+                feedEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-sub); font-size:13px;">Abhi koi post nahi hai. Upar se apni pehli post share karein!</div>`;
+                return;
+            }
 
-            feedEl.innerHTML = posts.map(post => {
-                const initial = (post.name || "S").charAt(0).toUpperCase();
-                const textHtml = post.text ? `<div class="post-caption">${escapeHtml(post.text)}</div>` : "";
-                const imgHtml = post.image ? `<img class="post-image" src="${post.image}" alt="Study post photo">` : "";
-                const likeClass = post.liked ? "like-btn liked" : "like-btn";
-                const likeCount = post.likes || 0;
+            feedEl.innerHTML = posts.map(p => {
+                const initial = (p.authorName || "U").charAt(0).toUpperCase();
+                const textPart = p.content ? `<div class="post-content">${esc(p.content)}</div>` : "";
+                const imgPart = p.imageUrl ? `<img class="post-pic" src="${p.imageUrl}" alt="Post photo">` : "";
 
                 return `
-                    <article class="fb-card">
+                    <article class="card">
                         <div class="post-header">
-                            <div class="post-author-wrap">
-                                <div class="user-avatar">${escapeHtml(initial)}</div>
-                                <div>
-                                    <div class="post-name">${escapeHtml(post.name)}</div>
-                                    <div class="post-meta">${escapeHtml(post.level)} • ${escapeHtml(post.time || "Just now")}</div>
-                                </div>
+                            <div class="avatar">${esc(initial)}</div>
+                            <div>
+                                <div class="post-author">${esc(p.authorName)}</div>
+                                <div class="post-meta">${esc(p.authorLevel || "Student")}</div>
                             </div>
                         </div>
-                        ${textHtml}
-                        ${imgHtml}
-                        <div class="post-footer">
-                            <button type="button" class="${likeClass}" onclick="toggleLike('${post.id}')">
-                                👍 Helpful (${likeCount})
-                            </button>
-                            <span class="post-meta">Public Study Feed</span>
-                        </div>
+                        ${textPart}
+                        ${imgPart}
                     </article>
                 `;
             }).join("");
         }
-
-        updateAvatar();
-        renderPosts();
     </script>
 </body>
 </html>
