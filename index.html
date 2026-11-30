@@ -1,4 +1,4 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -34,6 +34,7 @@ l<!DOCTYPE html>
             color: var(--text-dark);
         }
 
+        /* Auth Screen */
         .auth-wrapper {
             min-height: 100vh;
             display: flex;
@@ -49,8 +50,6 @@ l<!DOCTYPE html>
             border-radius: 18px;
             padding: 22px 18px;
             box-shadow: 0 14px 35px rgba(24, 18, 56, 0.28);
-            position: relative;
-            z-index: 5;
         }
 
         .brand-title {
@@ -102,10 +101,6 @@ l<!DOCTYPE html>
             box-shadow: 0 8px 20px rgba(200, 29, 119, 0.32);
         }
 
-        .grad-btn:active {
-            transform: scale(0.98);
-        }
-
         .status-text {
             margin-top: 10px;
             min-height: 18px;
@@ -140,6 +135,7 @@ l<!DOCTYPE html>
             text-decoration: none;
         }
 
+        /* Logged-in App Screen */
         #appScreen {
             display: none;
         }
@@ -175,12 +171,15 @@ l<!DOCTYPE html>
 
         .nav-pill {
             text-decoration: none;
+            border: none;
             background: var(--pill-bg);
             color: var(--text-dark);
             padding: 7px 12px;
             border-radius: 999px;
+            font-family: inherit;
             font-size: 12px;
             font-weight: 700;
+            cursor: pointer;
         }
 
         .nav-pill.active {
@@ -201,7 +200,7 @@ l<!DOCTYPE html>
         }
 
         .feed-wrap {
-            max-width: 560px;
+            max-width: 580px;
             margin: 16px auto;
             padding: 0 12px 60px;
         }
@@ -323,10 +322,130 @@ l<!DOCTYPE html>
             border-radius: 12px;
             margin-top: 10px;
         }
+
+        /* Like & Comment Bar */
+        .action-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--pill-border);
+        }
+
+        .react-btn {
+            flex: 1;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 12px;
+            background: var(--pill-bg);
+            color: var(--text-dark);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .react-btn.liked {
+            background: var(--grad-main);
+            color: #fff;
+        }
+
+        .comments-box {
+            margin-top: 10px;
+            padding-top: 8px;
+        }
+
+        .comment-item {
+            background: var(--pill-bg);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .comment-user {
+            font-weight: 800;
+            color: var(--accent-purple);
+            margin-right: 6px;
+        }
+
+        .comment-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .comment-input {
+            flex: 1;
+            border-radius: 999px;
+            border: 1px solid var(--pill-border);
+            background: var(--pill-bg);
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .small-grad-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: var(--grad-main);
+            color: #fff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Chat Section */
+        #chatSection {
+            display: none;
+        }
+
+        .chat-list {
+            max-height: 360px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chat-msg {
+            background: var(--pill-bg);
+            border-radius: 14px;
+            padding: 9px 12px;
+            max-width: 85%;
+        }
+
+        .chat-msg.mine {
+            align-self: flex-end;
+            background: #e2d4fa;
+        }
+
+        .chat-sender {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--accent-purple);
+            margin-bottom: 2px;
+        }
+
+        .chat-text {
+            font-size: 13px;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        .chat-send-row {
+            display: flex;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
 
+    <!-- Auth Screen -->
     <div id="authScreen" class="auth-wrapper">
         <div class="auth-card">
             <h1 class="brand-title">Students Book</h1>
@@ -367,11 +486,13 @@ l<!DOCTYPE html>
         </div>
     </div>
 
+    <!-- Main App Screen -->
     <div id="appScreen">
         <header class="topbar">
             <span class="top-brand">Students Book</span>
             <nav class="top-nav">
-                <a href="index.html" class="nav-pill active">Feed</a>
+                <button type="button" id="tabFeedBtn" class="nav-pill active">Feed</button>
+                <button type="button" id="tabChatBtn" class="nav-pill">Chat</button>
                 <a href="home.html" class="nav-pill">Home</a>
                 <a href="notes.html" class="nav-pill">Notes</a>
                 <a href="profile.html" class="nav-pill">Profile</a>
@@ -380,26 +501,41 @@ l<!DOCTYPE html>
         </header>
 
         <main class="feed-wrap">
-            <section class="box-card">
-                <div id="activeUserBadge" class="user-chip">Student</div>
-                <textarea id="postText" class="pill-area" placeholder="Kuch likhein ya study note/photo share karein..."></textarea>
+            <!-- FEED VIEW -->
+            <div id="feedSection">
+                <section class="box-card">
+                    <div id="activeUserBadge" class="user-chip">Student</div>
+                    <textarea id="postText" class="pill-area" placeholder="Kuch likhein ya study note/photo share karein..."></textarea>
 
-                <div id="imgPreviewBox" class="preview-wrap">
-                    <img id="imgPreviewTag" src="" alt="Preview">
-                    <button type="button" id="btnRemovePhoto" class="del-img">✕</button>
-                </div>
+                    <div id="imgPreviewBox" class="preview-wrap">
+                        <img id="imgPreviewTag" src="" alt="Preview">
+                        <button type="button" id="btnRemovePhoto" class="del-img">✕</button>
+                    </div>
 
-                <div class="composer-actions">
-                    <label class="pick-photo-btn">
-                        📷 Photo
-                        <input type="file" id="postPhotoInput" accept="image/*" hidden>
-                    </label>
-                    <button type="button" id="btnPublishPost" class="publish-btn">POST</button>
-                </div>
-                <div id="postMsg" class="status-text"></div>
-            </section>
+                    <div class="composer-actions">
+                        <label class="pick-photo-btn">
+                            📷 Photo
+                            <input type="file" id="postPhotoInput" accept="image/*" hidden>
+                        </label>
+                        <button type="button" id="btnPublishPost" class="publish-btn">POST</button>
+                    </div>
+                    <div id="postMsg" class="status-text"></div>
+                </section>
 
-            <section id="postsContainer"></section>
+                <section id="postsContainer"></section>
+            </div>
+
+            <!-- CHAT VIEW -->
+            <div id="chatSection">
+                <section class="box-card">
+                    <div class="post-author" style="margin-bottom:10px;">Students Chat Room</div>
+                    <div id="chatMessagesBox" class="chat-list"></div>
+                    <div class="chat-send-row">
+                        <input type="text" id="chatInput" class="comment-input" placeholder="Message likhein...">
+                        <button type="button" id="btnSendChat" class="small-grad-btn">Send</button>
+                    </div>
+                </section>
+            </div>
         </main>
     </div>
 
@@ -429,19 +565,32 @@ l<!DOCTYPE html>
                 }
             } catch (err) {}
 
-            const SESSION_KEY = "sb_grad_session_v2";
-            const USERS_KEY = "sb_grad_users_v2";
-            const POSTS_KEY = "sb_grad_posts_v2";
+            const SESSION_KEY = "sb_full_session_v1";
+            const USERS_KEY = "sb_full_users_v1";
+            const POSTS_KEY = "sb_full_posts_v1";
+            const CHAT_KEY = "sb_full_chat_v1";
 
             let currentUser = null;
             let selectedPhoto = "";
+            let postsCache = [];
+            let chatsCache = [];
             let unsubFeed = null;
+            let unsubChat = null;
 
             function toggleMode(mode) {
                 const isLogin = mode === "login";
                 document.getElementById("loginView").style.display = isLogin ? "block" : "none";
                 document.getElementById("signupView").style.display = isLogin ? "none" : "block";
                 setMsg("authMsg", "", false);
+            }
+
+            function switchMainTab(tab) {
+                const isChat = tab === "chat";
+                document.getElementById("tabFeedBtn").classList.toggle("active", !isChat);
+                document.getElementById("tabChatBtn").classList.toggle("active", isChat);
+                document.getElementById("feedSection").style.display = isChat ? "none" : "block";
+                document.getElementById("chatSection").style.display = isChat ? "block" : "none";
+                if (isChat) renderChats(chatsCache);
             }
 
             function setMsg(id, text, isErr) {
@@ -465,7 +614,7 @@ l<!DOCTYPE html>
                 } catch (e) {}
             }
 
-            function enterFeed(profile) {
+            function enterApp(profile) {
                 currentUser = profile;
                 try {
                     localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
@@ -474,7 +623,7 @@ l<!DOCTYPE html>
                 document.getElementById("appScreen").style.display = "block";
                 document.getElementById("activeUserBadge").textContent = `${profile.name} • ${profile.level || "Student"}`;
                 setMsg("authMsg", "", false);
-                loadFeed();
+                startSync();
             }
 
             async function handleSignup() {
@@ -503,7 +652,7 @@ l<!DOCTYPE html>
                                 });
                             } catch (e) {}
                         }
-                        enterFeed(profile);
+                        enterApp(profile);
                         return;
                     } catch (e) {}
                 }
@@ -515,14 +664,14 @@ l<!DOCTYPE html>
                     found.level = level;
                     found.password = password;
                     saveList(USERS_KEY, users);
-                    enterFeed(found);
+                    enterApp(found);
                     return;
                 }
 
                 const created = { uid: "u_" + Date.now(), name, level, email, password };
                 users.push(created);
                 saveList(USERS_KEY, users);
-                enterFeed(created);
+                enterApp(created);
             }
 
             async function handleLogin() {
@@ -551,7 +700,7 @@ l<!DOCTYPE html>
                                 if (doc.exists) profile = { ...profile, ...doc.data() };
                             } catch (e) {}
                         }
-                        enterFeed(profile);
+                        enterApp(profile);
                         return;
                     } catch (e) {}
                 }
@@ -559,11 +708,11 @@ l<!DOCTYPE html>
                 const users = getList(USERS_KEY);
                 const existing = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
                 if (existing) {
-                    enterFeed(existing);
+                    enterApp(existing);
                     return;
                 }
 
-                enterFeed({
+                enterApp({
                     uid: "u_" + Date.now(),
                     name: email.split("@")[0],
                     level: "Student",
@@ -572,10 +721,8 @@ l<!DOCTYPE html>
             }
 
             async function handleLogout() {
-                if (unsubFeed) {
-                    unsubFeed();
-                    unsubFeed = null;
-                }
+                if (unsubFeed) { unsubFeed(); unsubFeed = null; }
+                if (unsubChat) { unsubChat(); unsubChat = null; }
                 if (fbAuth) {
                     try { await fbAuth.signOut(); } catch (e) {}
                 }
@@ -628,17 +775,18 @@ l<!DOCTYPE html>
                     authorLevel: currentUser.level || "Student",
                     content: text,
                     imageUrl: selectedPhoto,
+                    likes: [],
+                    comments: [],
                     createdMillis: Date.now()
                 };
 
-                const localPosts = getList(POSTS_KEY);
-                localPosts.unshift(postObj);
-                saveList(POSTS_KEY, localPosts);
-                renderPosts(localPosts);
+                postsCache = [postObj, ...postsCache];
+                saveList(POSTS_KEY, postsCache);
+                renderPosts(postsCache);
 
                 if (fbDb) {
                     try {
-                        await fbDb.collection("posts").add({
+                        await fbDb.collection("posts").doc(postObj.id).set({
                             ...postObj,
                             createdAt: firebase.firestore.FieldValue.serverTimestamp()
                         });
@@ -650,8 +798,97 @@ l<!DOCTYPE html>
                 setMsg("postMsg", "Post publish ho gayi!", false);
             }
 
-            function loadFeed() {
-                renderPosts(getList(POSTS_KEY));
+            async function toggleLikePost(postId) {
+                if (!currentUser) return;
+                const actor = currentUser.uid || currentUser.name;
+                let updatedPost = null;
+
+                postsCache = postsCache.map(p => {
+                    if (p.id !== postId) return p;
+                    const likes = Array.isArray(p.likes) ? [...p.likes] : [];
+                    const idx = likes.indexOf(actor);
+                    if (idx >= 0) likes.splice(idx, 1);
+                    else likes.push(actor);
+                    updatedPost = { ...p, likes };
+                    return updatedPost;
+                });
+
+                saveList(POSTS_KEY, postsCache);
+                renderPosts(postsCache);
+
+                if (fbDb && updatedPost) {
+                    try {
+                        await fbDb.collection("posts").doc(postId).update({ likes: updatedPost.likes });
+                    } catch (e) {}
+                }
+            }
+
+            async function addCommentToPost(postId) {
+                if (!currentUser) return;
+                const input = document.getElementById("cmt_input_" + postId);
+                if (!input) return;
+                const text = input.value.trim();
+                if (!text) return;
+
+                const newComment = {
+                    id: "c_" + Date.now(),
+                    authorName: currentUser.name,
+                    text: text
+                };
+
+                let updatedPost = null;
+                postsCache = postsCache.map(p => {
+                    if (p.id !== postId) return p;
+                    const comments = Array.isArray(p.comments) ? [...p.comments, newComment] : [newComment];
+                    updatedPost = { ...p, comments };
+                    return updatedPost;
+                });
+
+                saveList(POSTS_KEY, postsCache);
+                renderPosts(postsCache);
+
+                if (fbDb && updatedPost) {
+                    try {
+                        await fbDb.collection("posts").doc(postId).update({ comments: updatedPost.comments });
+                    } catch (e) {}
+                }
+            }
+
+            async function sendChatMsg() {
+                if (!currentUser) return;
+                const input = document.getElementById("chatInput");
+                const text = input.value.trim();
+                if (!text) return;
+
+                const msgObj = {
+                    id: "m_" + Date.now(),
+                    senderUid: currentUser.uid,
+                    senderName: currentUser.name,
+                    text: text,
+                    createdMillis: Date.now()
+                };
+
+                chatsCache = [...chatsCache, msgObj];
+                saveList(CHAT_KEY, chatsCache);
+                renderChats(chatsCache);
+                input.value = "";
+
+                if (fbDb) {
+                    try {
+                        await fbDb.collection("messages").doc(msgObj.id).set({
+                            ...msgObj,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            function startSync() {
+                postsCache = getList(POSTS_KEY);
+                chatsCache = getList(CHAT_KEY);
+                renderPosts(postsCache);
+                renderChats(chatsCache);
+
                 if (unsubFeed) unsubFeed();
                 if (fbDb) {
                     try {
@@ -660,7 +897,26 @@ l<!DOCTYPE html>
                             .onSnapshot((snap) => {
                                 const arr = [];
                                 snap.forEach(d => arr.push(d.data()));
-                                if (arr.length) renderPosts(arr);
+                                if (arr.length) {
+                                    postsCache = arr;
+                                    renderPosts(postsCache);
+                                }
+                            }, () => {});
+                    } catch (e) {}
+                }
+
+                if (unsubChat) unsubChat();
+                if (fbDb) {
+                    try {
+                        unsubChat = fbDb.collection("messages")
+                            .orderBy("createdMillis", "asc")
+                            .onSnapshot((snap) => {
+                                const arr = [];
+                                snap.forEach(d => arr.push(d.data()));
+                                if (arr.length) {
+                                    chatsCache = arr;
+                                    renderChats(chatsCache);
+                                }
                             }, () => {});
                     } catch (e) {}
                 }
@@ -680,32 +936,106 @@ l<!DOCTYPE html>
                     box.innerHTML = `<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">Abhi koi post nahi hai. Upar se apni pehli post share karein!</div>`;
                     return;
                 }
+
+                const actor = currentUser ? (currentUser.uid || currentUser.name) : "";
+
                 box.innerHTML = posts.map(p => {
+                    const likes = Array.isArray(p.likes) ? p.likes : [];
+                    const comments = Array.isArray(p.comments) ? p.comments : [];
+                    const isLiked = actor && likes.includes(actor);
                     const txt = p.content ? `<div class="post-body">${esc(p.content)}</div>` : "";
                     const pic = p.imageUrl ? `<img class="post-img" src="${p.imageUrl}" alt="Post image">` : "";
+
+                    const commentsHtml = comments.map(c => `
+                        <div class="comment-item">
+                            <span class="comment-user">${esc(c.authorName || "User")}:</span>
+                            <span>${esc(c.text)}</span>
+                        </div>
+                    `).join("");
+
                     return `
                         <article class="box-card">
                             <div class="post-author">${esc(p.authorName)}</div>
                             <div class="post-sub">${esc(p.authorLevel || "Student")}</div>
                             ${txt}
                             ${pic}
+
+                            <div class="action-bar">
+                                <button type="button" class="react-btn ${isLiked ? "liked" : ""}" data-like-id="${esc(p.id)}">
+                                    👍 Like (${likes.length})
+                                </button>
+                                <button type="button" class="react-btn" data-focus-cmt="${esc(p.id)}">
+                                    💬 Comment (${comments.length})
+                                </button>
+                            </div>
+
+                            <div class="comments-box">
+                                ${commentsHtml}
+                                <div class="comment-row">
+                                    <input type="text" id="cmt_input_${esc(p.id)}" class="comment-input" placeholder="Comment likhein...">
+                                    <button type="button" class="small-grad-btn" data-cmt-id="${esc(p.id)}">Post</button>
+                                </div>
+                            </div>
                         </article>
                     `;
                 }).join("");
+            }
+
+            function renderChats(messages) {
+                const box = document.getElementById("chatMessagesBox");
+                if (!box) return;
+                if (!messages || !messages.length) {
+                    box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:18px 0;">Abhi koi chat message nahi hai. Pehla message bhejein!</div>`;
+                    return;
+                }
+                box.innerHTML = messages.map(m => {
+                    const mine = currentUser && (m.senderUid === currentUser.uid || m.senderName === currentUser.name);
+                    return `
+                        <div class="chat-msg ${mine ? "mine" : ""}">
+                            <div class="chat-sender">${esc(m.senderName || "User")}</div>
+                            <div class="chat-text">${esc(m.text)}</div>
+                        </div>
+                    `;
+                }).join("");
+                box.scrollTop = box.scrollHeight;
             }
 
             document.getElementById("btnCreateAccount").addEventListener("click", handleSignup);
             document.getElementById("btnLoginAccount").addEventListener("click", handleLogin);
             document.getElementById("goLoginLink").addEventListener("click", () => toggleMode("login"));
             document.getElementById("goSignupLink").addEventListener("click", () => toggleMode("signup"));
+            document.getElementById("tabFeedBtn").addEventListener("click", () => switchMainTab("feed"));
+            document.getElementById("tabChatBtn").addEventListener("click", () => switchMainTab("chat"));
             document.getElementById("btnLogout").addEventListener("click", handleLogout);
             document.getElementById("postPhotoInput").addEventListener("change", handlePhoto);
             document.getElementById("btnRemovePhoto").addEventListener("click", removePhoto);
             document.getElementById("btnPublishPost").addEventListener("click", publishPost);
+            document.getElementById("btnSendChat").addEventListener("click", sendChatMsg);
+            document.getElementById("chatInput").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") sendChatMsg();
+            });
+
+            document.getElementById("postsContainer").addEventListener("click", (e) => {
+                const likeBtn = e.target.closest("[data-like-id]");
+                if (likeBtn) {
+                    toggleLikePost(likeBtn.getAttribute("data-like-id"));
+                    return;
+                }
+                const focusBtn = e.target.closest("[data-focus-cmt]");
+                if (focusBtn) {
+                    const inp = document.getElementById("cmt_input_" + focusBtn.getAttribute("data-focus-cmt"));
+                    if (inp) inp.focus();
+                    return;
+                }
+                const cmtBtn = e.target.closest("[data-cmt-id]");
+                if (cmtBtn) {
+                    addCommentToPost(cmtBtn.getAttribute("data-cmt-id"));
+                }
+            });
 
             try {
                 const saved = localStorage.getItem(SESSION_KEY);
-                if (saved) enterFeed(JSON.parse(saved));
+                if (saved) enterApp(JSON.parse(saved));
             } catch (e) {}
         })();
     </script>
